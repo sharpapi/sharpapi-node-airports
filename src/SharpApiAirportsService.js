@@ -5,6 +5,15 @@ const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
  */
 class SharpApiAirportsService extends SharpApiCoreService {
   /**
+   * Creates a new SharpApiAirportsService instance
+   * @param {string} apiKey - Your SharpAPI API key
+   * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
+   */
+  constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
+    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-airports/1.0.1');
+  }
+
+  /**
    * Get list of airports with optional filters
    *
    * @param {object} [filters={}] - Filter options
