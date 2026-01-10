@@ -315,7 +315,7 @@ All endpoints are **synchronous** (return 200 OK immediately):
 - **GET** `/airports/flight_duration/{departureCodeType}/{departureCode}/{departureDate}/{departureTime}/{arrivalCodeType}/{arrivalCode}/{arrivalDate}/{arrivalTime}` - Calculate flight duration
 
 For detailed API specifications, refer to:
-- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVj)
+- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsRN)
 - [Product Page](https://sharpapi.com/en/catalog/utility/airports-database-flight-duration-calculator)
 
 ---
@@ -369,7 +369,6 @@ For detailed API specifications, refer to:
 
 - [@sharpapi/sharpapi-node-travel-review-sentiment](https://www.npmjs.com/package/@sharpapi/sharpapi-node-travel-review-sentiment)
 - [@sharpapi/sharpapi-node-web-scraping](https://www.npmjs.com/package/@sharpapi/sharpapi-node-web-scraping)
-- [@sharpapi/sharpapi-node-client](https://www.npmjs.com/package/@sharpapi/sharpapi-node-client) - Full SharpAPI SDK
 
 ---
 
