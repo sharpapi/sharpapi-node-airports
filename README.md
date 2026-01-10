@@ -1,13 +1,13 @@
 ![SharpAPI GitHub cover](https://sharpapi.com/sharpapi-github-php-bg.jpg "SharpAPI Node.js Client")
 
-# Airports Database & Flight Duration Calculator API for Node.js
+# Airports Database & Flight Duration API for Node.js
 
-## ✈️ Access global airports database and calculate flight durations — powered by SharpAPI.
+## ✈️ Access 30k+ airports and calculate flight durations — powered by SharpAPI.
 
 [![npm version](https://img.shields.io/npm/v/@sharpapi/sharpapi-node-airports.svg)](https://www.npmjs.com/package/@sharpapi/sharpapi-node-airports)
 [![License](https://img.shields.io/npm/l/@sharpapi/sharpapi-node-airports.svg)](https://github.com/sharpapi/sharpapi-node-client/blob/master/LICENSE.md)
 
-**SharpAPI Airports Database** provides access to nearly 30,000 airports worldwide with comprehensive filtering, search capabilities, and flight duration calculations. Perfect for travel applications, booking systems, and aviation tools.
+**SharpAPI Airports Database** provides access to nearly 30,000 airports worldwide with detailed information including ICAO, IATA, LID codes, and geographical data. Also calculates precise flight durations between airports.
 
 ---
 
@@ -17,9 +17,11 @@
 2. [Installation](#installation)
 3. [Usage](#usage)
 4. [API Documentation](#api-documentation)
-5. [Response Format](#response-format)
-6. [Examples](#examples)
-7. [License](#license)
+5. [Examples](#examples)
+6. [Use Cases](#use-cases)
+7. [API Endpoints](#api-endpoints)
+8. [Related Packages](#related-packages)
+9. [License](#license)
 
 ---
 
@@ -34,9 +36,9 @@
 
 ### Step 1. Install the package via npm:
 
-```bash
+\`\`\`bash
 npm install @sharpapi/sharpapi-node-airports
-```
+\`\`\`
 
 ### Step 2. Get your API key
 
@@ -46,132 +48,304 @@ Visit [SharpAPI.com](https://sharpapi.com/) to get your API key.
 
 ## Usage
 
-```javascript
+\`\`\`javascript
 const { SharpApiAirportsService } = require('@sharpapi/sharpapi-node-airports');
 
-const apiKey = process.env.SHARP_API_KEY;
+const apiKey = process.env.SHARP_API_KEY; // Store your API key in environment variables
 const service = new SharpApiAirportsService(apiKey);
 
 async function searchAirports() {
   try {
-    // Search airports by city
+    // Get airports in a specific country
     const airports = await service.getAirports({
-      city: 'New York',
-      per_page: 10,
-      iata_assigned: true
+      country: 'US',
+      iata_assigned: true,
+      per_page: 10
     });
 
-    console.log(`Found ${airports.data.length} airports:`);
-    airports.data.forEach(airport => {
-      console.log(`${airport.name} (${airport.iata}) - ${airport.city}, ${airport.country}`);
-    });
-
-    // Get specific airport by IATA code
-    const jfk = await service.getAirportByIata('JFK');
-    console.log('\nJFK Airport:', jfk);
-
-    // Calculate flight duration
-    const duration = await service.calculateFlightDuration('JFK', 'LAX');
-    console.log('\nFlight JFK → LAX:', duration);
+    console.log('Found airports:', airports.data);
+    console.log('Total:', airports.meta.total);
   } catch (error) {
     console.error('Error:', error.message);
   }
 }
 
 searchAirports();
-```
+\`\`\`
 
 ---
 
 ## API Documentation
 
+All endpoints are **synchronous** and return data immediately (no polling required).
+
 ### Methods
 
-#### `getAirports(filters?: object): Promise<object>`
+#### `getAirports(filters)`
 
-Get paginated list of airports with optional filters.
+Get a paginated list of airports with optional filters.
 
-**Filters:**
-- `per_page` (number): Results per page (max 100, default: 25)
-- `iata_assigned` (boolean): Only airports with IATA codes
-- `icao_assigned` (boolean): Only airports with ICAO codes
-- `lid_assigned` (boolean): Only airports with LID codes
-- `country` (string): Filter by 2-letter country code
-- `timezone` (string): Filter by timezone
-- `name` (string): Filter by airport name (partial match)
-- `city` (string): Filter by city name (partial match)
+**Parameters:**
+- `filters` (object, optional):
+  - `per_page` (number, optional): Results per page (max 100, default 25)
+  - `iata_assigned` (boolean, optional): Filter for airports with IATA codes
+  - `icao_assigned` (boolean, optional): Filter for airports with ICAO codes
+  - `lid_assigned` (boolean, optional): Filter for airports with LID codes
+  - `country` (string, optional): Filter by 2-letter country code (e.g., 'US')
+  - `timezone` (string, optional): Filter by timezone (e.g., 'America/New_York')
+  - `name` (string, optional): Filter by airport name (partial match)
+  - `city` (string, optional): Filter by city name (partial match)
 
-**Returns:**
-- Paginated list of airports with metadata
+**Returns:** Promise<object> - Paginated list with data, links, and meta information
 
-#### `getAirportByIata(iataCode: string): Promise<object>`
+**Example:**
+\`\`\`javascript
+const airports = await service.getAirports({
+  country: 'GB',
+  iata_assigned: true,
+  per_page: 50
+});
+\`\`\`
+
+#### `getAirportByUuid(uuid)`
+
+Get detailed airport information by UUID.
+
+**Parameters:**
+- `uuid` (string, required): Airport UUID
+
+**Returns:** Promise<object> - Airport details
+
+**Example:**
+\`\`\`javascript
+const airport = await service.getAirportByUuid('1ef266de-5a6c-67d6-86a1-06bb2780ed98');
+\`\`\`
+
+#### `getAirportByIata(iataCode)`
 
 Get airport information by IATA code.
 
 **Parameters:**
-- `iataCode` (string): Three-letter IATA code (e.g., 'JFK')
+- `iataCode` (string, required): IATA airport code (e.g., 'LAX', 'JFK', 'LHR')
 
-#### `getAirportByIcao(icaoCode: string): Promise<object>`
+**Returns:** Promise<object> - Airport details
+
+**Example:**
+\`\`\`javascript
+const airport = await service.getAirportByIata('LAX');
+console.log(airport.name); // "Los Angeles International Airport"
+\`\`\`
+
+#### `getAirportByIcao(icaoCode)`
 
 Get airport information by ICAO code.
 
 **Parameters:**
-- `icaoCode` (string): Four-letter ICAO code (e.g., 'KJFK')
+- `icaoCode` (string, required): ICAO airport code (e.g., 'KLAX', 'KJFK', 'EGLL')
 
-#### `getAirportByUuid(uuid: string): Promise<object>`
+**Returns:** Promise<object> - Airport details
 
-Get airport information by UUID.
+**Example:**
+\`\`\`javascript
+const airport = await service.getAirportByIcao('KLAX');
+\`\`\`
 
-#### `getNearbyAirports(latitude: number, longitude: number, radius?: number, limit?: number): Promise<object>`
+#### `getAirportByLid(lidCode)`
 
-Find airports near a location.
+Get airport information by LID code.
 
 **Parameters:**
-- `latitude` (number): Latitude coordinate
-- `longitude` (number): Longitude coordinate
-- `radius` (number, optional): Search radius in kilometers (default: 100)
-- `limit` (number, optional): Maximum results (default: 10)
+- `lidCode` (string, required): LID airport code
 
-#### `calculateFlightDuration(fromIata: string, toIata: string): Promise<object>`
+**Returns:** Promise<object> - Airport details
+
+**Example:**
+\`\`\`javascript
+const airport = await service.getAirportByLid('00AA');
+\`\`\`
+
+#### `calculateFlightDuration(...)`
 
 Calculate flight duration between two airports.
 
 **Parameters:**
-- `fromIata` (string): Departure airport IATA code
-- `toIata` (string): Arrival airport IATA code
+- `departureCodeType` (string, required): 'iata', 'icao', or 'lid'
+- `departureCode` (string, required): Departure airport code
+- `departureDate` (string, required): Departure date in YYYY-MM-DD format
+- `departureTime` (string, required): Departure time in HH:MM format (24-hour)
+- `arrivalCodeType` (string, required): 'iata', 'icao', or 'lid'
+- `arrivalCode` (string, required): Arrival airport code
+- `arrivalDate` (string, required): Arrival date in YYYY-MM-DD format
+- `arrivalTime` (string, required): Arrival time in HH:MM format (24-hour)
 
-#### `getCountries(): Promise<object>`
+**Returns:** Promise<object> - Flight duration with detailed breakdown
 
-Get list of all countries with airports.
+**Example:**
+\`\`\`javascript
+const duration = await service.calculateFlightDuration(
+  'iata', 'LAX', '2026-02-15', '08:00',
+  'iata', 'JFK', '2026-02-15', '16:30'
+);
+console.log(duration.total_duration); // Total flight time
+console.log(duration.duration_breakdown); // Hours, minutes breakdown
+\`\`\`
 
-#### `getCitiesByCountry(countryCode: string): Promise<object>`
+---
 
-Get cities with airports in a specific country.
+## Examples
+
+### Search Airports by Country
+
+\`\`\`javascript
+const { SharpApiAirportsService } = require('@sharpapi/sharpapi-node-airports');
+
+const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
+
+async function getUSAirports() {
+  const result = await service.getAirports({
+    country: 'US',
+    iata_assigned: true,
+    per_page: 100
+  });
+
+  console.log(\`Found \${result.meta.total} US airports with IATA codes\`);
+
+  result.data.forEach(airport => {
+    console.log(\`\${airport.iata} - \${airport.name} (\${airport.city})\`);
+  });
+}
+
+getUSAirports();
+\`\`\`
+
+### Get Specific Airport Details
+
+\`\`\`javascript
+const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
+
+async function getAirportDetails() {
+  const lax = await service.getAirportByIata('LAX');
+
+  console.log('Airport:', lax.name);
+  console.log('City:', lax.city);
+  console.log('Country:', lax.country);
+  console.log('Timezone:', lax.timezone);
+  console.log('Elevation:', lax.elevation, 'ft');
+  console.log('Coordinates:', lax.latitude, lax.longitude);
+  console.log('Codes: IATA:', lax.iata, 'ICAO:', lax.icao);
+}
+
+getAirportDetails();
+\`\`\`
+
+### Calculate Flight Duration
+
+\`\`\`javascript
+const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
+
+async function calculateFlight() {
+  // Flight from Los Angeles to New York
+  const duration = await service.calculateFlightDuration(
+    'iata', 'LAX',
+    '2026-02-15', '08:00',
+    'iata', 'JFK',
+    '2026-02-15', '16:30'
+  );
+
+  console.log('Flight Duration:', duration.human_readable);
+  console.log('Hours:', duration.duration_breakdown.hours);
+  console.log('Minutes:', duration.duration_breakdown.minutes);
+  console.log('Departure:', duration.departure_airport.name);
+  console.log('Arrival:', duration.arrival_airport.name);
+}
+
+calculateFlight();
+\`\`\`
+
+### Paginate Through Results
+
+\`\`\`javascript
+const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
+
+async function browseAirports() {
+  let currentPage = 1;
+  let hasMore = true;
+
+  while (hasMore && currentPage <= 5) {
+    const result = await service.getAirports({
+      per_page: 25,
+      page: currentPage
+    });
+
+    console.log(\`Page \${currentPage}:\`);
+    result.data.forEach(airport => {
+      console.log(\`  - \${airport.name}\`);
+    });
+
+    hasMore = result.links.next !== null;
+    currentPage++;
+  }
+}
+
+browseAirports();
+\`\`\`
+
+---
+
+## Use Cases
+
+- **Travel Booking**: Display airport information in booking systems
+- **Flight Search**: Enable airport code lookups and autocomplete
+- **Trip Planning**: Calculate flight times for itinerary planning
+- **Mobile Apps**: Integrate airport data into travel applications
+- **Route Planning**: Determine travel times for multi-leg journeys
+- **Logistics**: Calculate shipping times via air freight
+
+---
+
+## API Endpoints
+
+All endpoints are **synchronous** (return 200 OK immediately):
+
+- **GET** `/airports` - List airports with filters
+- **GET** `/airports/{uuid}` - Get airport by UUID
+- **GET** `/airports/iata/{iata}` - Get airport by IATA code
+- **GET** `/airports/icao/{icao}` - Get airport by ICAO code
+- **GET** `/airports/lid/{lid}` - Get airport by LID code
+- **GET** `/airports/flight_duration/{departureCodeType}/{departureCode}/{departureDate}/{departureTime}/{arrivalCodeType}/{arrivalCode}/{arrivalDate}/{arrivalTime}` - Calculate flight duration
+
+For detailed API specifications, refer to:
+- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsVj)
+- [Product Page](https://sharpapi.com/en/catalog/utility/airports-database-flight-duration-calculator)
 
 ---
 
 ## Response Format
 
-### Airport List Response
+### Airport Object
 
-```json
+\`\`\`json
 {
-  "data": [
-    {
-      "id": "1ef266de-5a6c-67d6-86a1-06bb2780ed98",
-      "icao": "KJFK",
-      "iata": "JFK",
-      "lid": "",
-      "name": "John F Kennedy International Airport",
-      "city": "New York",
-      "subdivision": "New York",
-      "country": "US",
-      "timezone": "America/New_York",
-      "elevation": 13,
-      "latitude": 40.6398,
-      "longitude": -73.7789
-    }
-  ],
+  "id": "1ef266de-5a6c-67d6-86a1-06bb2780ed98",
+  "icao": "00AA",
+  "iata": "",
+  "lid": "00AA",
+  "name": "Aero B Ranch Airport",
+  "city": "Leoti",
+  "subdivision": "Kansas",
+  "country": "US",
+  "timezone": "America/Chicago",
+  "elevation": 3435,
+  "latitude": 38.7,
+  "longitude": -101.47
+}
+\`\`\`
+
+### Paginated Response
+
+\`\`\`json
+{
+  "data": [ /* array of airport objects */ ],
   "links": {
     "first": "https://sharpapi.com/api/v1/airports?page=1",
     "last": "https://sharpapi.com/api/v1/airports?page=1128",
@@ -187,262 +361,14 @@ Get cities with airports in a specific country.
     "total": 28186
   }
 }
-```
-
-### Single Airport Response
-
-```json
-{
-  "id": "1ef266de-5a6c-67d6-86a1-06bb2780ed98",
-  "icao": "KJFK",
-  "iata": "JFK",
-  "lid": "",
-  "name": "John F Kennedy International Airport",
-  "city": "New York",
-  "subdivision": "New York",
-  "country": "US",
-  "timezone": "America/New_York",
-  "elevation": 13,
-  "latitude": 40.6398,
-  "longitude": -73.7789
-}
-```
-
----
-
-## Examples
-
-### Search Airports by Country
-
-```javascript
-const { SharpApiAirportsService } = require('@sharpapi/sharpapi-node-airports');
-
-const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
-
-async function getUKAirports() {
-  const airports = await service.getAirports({
-    country: 'GB',
-    iata_assigned: true,
-    per_page: 50
-  });
-
-  console.log(`Found ${airports.meta.total} UK airports`);
-
-  airports.data.forEach(airport => {
-    console.log(`${airport.iata} - ${airport.name}, ${airport.city}`);
-  });
-}
-
-getUKAirports();
-```
-
-### Flight Search Application
-
-```javascript
-const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
-
-async function searchFlights(departure, arrival) {
-  // Get departure airport
-  const depAirport = await service.getAirportByIata(departure);
-  console.log(`Departure: ${depAirport.name}, ${depAirport.city}`);
-
-  // Get arrival airport
-  const arrAirport = await service.getAirportByIata(arrival);
-  console.log(`Arrival: ${arrAirport.name}, ${arrAirport.city}`);
-
-  // Calculate flight duration
-  const duration = await service.calculateFlightDuration(departure, arrival);
-  console.log(`Estimated Duration: ${duration.hours}h ${duration.minutes}m`);
-  console.log(`Distance: ${duration.distance} km`);
-
-  return {
-    from: depAirport,
-    to: arrAirport,
-    duration: duration
-  };
-}
-
-searchFlights('LHR', 'JFK').then(result => {
-  console.log('Flight Details:', result);
-});
-```
-
-### Travel App Integration
-
-```javascript
-const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
-
-async function buildDestinationSelector(countryCode) {
-  // Get all cities with airports in the country
-  const cities = await service.getCitiesByCountry(countryCode);
-
-  const destinations = await Promise.all(
-    cities.map(async (city) => {
-      const airports = await service.getAirports({
-        country: countryCode,
-        city: city,
-        iata_assigned: true,
-        per_page: 10
-      });
-
-      return {
-        city: city,
-        airports: airports.data.map(a => ({
-          code: a.iata,
-          name: a.name,
-          timezone: a.timezone
-        }))
-      };
-    })
-  );
-
-  return destinations;
-}
-
-const usDestinations = await buildDestinationSelector('US');
-console.log('US Destinations:', usDestinations);
-```
-
-### Nearby Airports Finder
-
-```javascript
-const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
-
-async function findNearestAirport(latitude, longitude) {
-  const nearby = await service.getNearbyAirports(latitude, longitude, 50, 5);
-
-  console.log(`Airports within 50km of (${latitude}, ${longitude}):`);
-
-  nearby.forEach((airport, index) => {
-    console.log(`${index + 1}. ${airport.name} (${airport.iata})`);
-    console.log(`   Distance: ${airport.distance} km`);
-    console.log(`   City: ${airport.city}, ${airport.country}`);
-  });
-
-  return nearby[0]; // Return closest airport
-}
-
-// Find airports near San Francisco
-findNearestAirport(37.7749, -122.4194);
-```
-
-### Multi-City Trip Planner
-
-```javascript
-const service = new SharpApiAirportsService(process.env.SHARP_API_KEY);
-
-async function planMultiCityTrip(cities) {
-  const itinerary = [];
-
-  for (let i = 0; i < cities.length - 1; i++) {
-    const fromCity = cities[i];
-    const toCity = cities[i + 1];
-
-    // Find airports in each city
-    const fromAirports = await service.getAirports({
-      city: fromCity,
-      iata_assigned: true,
-      per_page: 1
-    });
-
-    const toAirports = await service.getAirports({
-      city: toCity,
-      iata_assigned: true,
-      per_page: 1
-    });
-
-    if (fromAirports.data.length === 0 || toAirports.data.length === 0) {
-      console.log(`No airports found for ${fromCity} or ${toCity}`);
-      continue;
-    }
-
-    const fromAirport = fromAirports.data[0];
-    const toAirport = toAirports.data[0];
-
-    // Calculate duration
-    const duration = await service.calculateFlightDuration(
-      fromAirport.iata,
-      toAirport.iata
-    );
-
-    itinerary.push({
-      leg: i + 1,
-      from: {
-        city: fromCity,
-        airport: fromAirport.name,
-        code: fromAirport.iata
-      },
-      to: {
-        city: toCity,
-        airport: toAirport.name,
-        code: toAirport.iata
-      },
-      duration: duration
-    });
-  }
-
-  return itinerary;
-}
-
-const cities = ['London', 'Paris', 'Rome', 'Barcelona'];
-const trip = await planMultiCityTrip(cities);
-
-console.log('Multi-City Itinerary:');
-trip.forEach(leg => {
-  console.log(`\nLeg ${leg.leg}: ${leg.from.city} → ${leg.to.city}`);
-  console.log(`  ${leg.from.code} to ${leg.to.code}`);
-  console.log(`  Duration: ${leg.duration.hours}h ${leg.duration.minutes}m`);
-});
-```
-
----
-
-## Use Cases
-
-- **Travel Booking Platforms**: Airport search and selection
-- **Flight Search Engines**: Calculate durations and distances
-- **Travel Itinerary Planners**: Multi-city trip planning
-- **Mobile Travel Apps**: Nearby airport finder
-- **Aviation Analytics**: Airport database analysis
-- **Route Planning**: Optimize flight routes
-- **Travel Comparison Sites**: Compare flight options
-- **Tourism Applications**: Destination discovery
-
----
-
-## Database Coverage
-
-- **Total Airports**: ~30,000 worldwide
-- **Coverage**: All continents and major aviation hubs
-- **Code Systems**: IATA, ICAO, and LID codes
-- **Data Fields**: Name, city, country, timezone, elevation, coordinates
-- **Updates**: Regular database maintenance
-
----
-
-## API Features
-
-- **Synchronous**: Instant responses, no polling required
-- **Paginated Results**: Efficient data retrieval
-- **Flexible Filtering**: Multiple filter options
-- **Geographic Search**: Find airports by location
-- **Duration Calculation**: Estimate flight times
-- **Global Coverage**: Worldwide airport database
-
----
-
-## API Endpoint
-
-**GET** `/airports`
-
-For detailed API specifications, refer to:
-- [Postman Documentation](https://documenter.getpostman.com/view/31106842/2sBXVeGsW2)
-- [Product Page](https://sharpapi.com/en/catalog/utility/airports-database-flight-duration-calculator)
+\`\`\`
 
 ---
 
 ## Related Packages
 
+- [@sharpapi/sharpapi-node-travel-review-sentiment](https://www.npmjs.com/package/@sharpapi/sharpapi-node-travel-review-sentiment)
+- [@sharpapi/sharpapi-node-web-scraping](https://www.npmjs.com/package/@sharpapi/sharpapi-node-web-scraping)
 - [@sharpapi/sharpapi-node-client](https://www.npmjs.com/package/@sharpapi/sharpapi-node-client) - Full SharpAPI SDK
 
 ---
