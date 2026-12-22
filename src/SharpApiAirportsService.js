@@ -1,4 +1,5 @@
 const { SharpApiCoreService } = require('@sharpapi/sharpapi-node-core');
+const { name, version } = require('../package.json');
 
 /**
  * Service for accessing Airports Database & Flight Duration Calculator API using SharpAPI.com
@@ -13,7 +14,7 @@ class SharpApiAirportsService extends SharpApiCoreService {
    * @param {string} [apiBaseUrl='https://sharpapi.com/api/v1'] - API base URL
    */
   constructor(apiKey, apiBaseUrl = 'https://sharpapi.com/api/v1') {
-    super(apiKey, apiBaseUrl, '@sharpapi/sharpapi-node-airports/1.0.2');
+    super(apiKey, apiBaseUrl, `${name}/${version}`);
   }
 
   /**
