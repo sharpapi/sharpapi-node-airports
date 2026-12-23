@@ -9,6 +9,8 @@
 
 **SharpAPI Airports Database** provides access to nearly 30,000 airports worldwide with detailed information including ICAO, IATA, LID codes, and geographical data. Also calculates precise flight durations between airports.
 
+Learn more about the [Airports Database & Flight Duration Calculator API](https://sharpapi.com/en/catalog/utility/airports-database-flight-duration-calculator) on SharpAPI.com.
+
 ---
 
 ## 📋 Table of Contents
@@ -379,6 +381,12 @@ API errors throw `SharpApiError` (from `@sharpapi/sharpapi-node-core`) with `sta
 
 - [@sharpapi/sharpapi-node-travel-review-sentiment](https://www.npmjs.com/package/@sharpapi/sharpapi-node-travel-review-sentiment)
 - [@sharpapi/sharpapi-node-web-scraping](https://www.npmjs.com/package/@sharpapi/sharpapi-node-web-scraping)
+
+Related APIs on SharpAPI.com:
+
+- [Address Detector API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/address-detector)
+- [Web Scraping API](https://sharpapi.com/en/catalog/utility/web-scraping-api)
+- [Advanced Text Translator API](https://sharpapi.com/en/catalog/ai/content-marketing-automation/advanced-text-translator)
 
 ---
 
